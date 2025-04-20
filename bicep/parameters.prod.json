@@ -1,0 +1,27 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "location": {
+      "value": "uaenorth"
+    },
+    "env": {
+      "value": "prod"
+    },
+    "hostPoolName": {
+      "value": "vdpool-corp-prod-01"
+    },
+    "maxSessionLimit": {
+      "value": 16
+    },
+    "storageSubnetId": {
+      "value": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network-prod/providers/Microsoft.Network/virtualNetworks/vnet-avd-prod/subnets/snet-private-endpoints"
+    },
+    "logAnalyticsWorkspaceId": {
+      "value": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-mgmt-prod/providers/Microsoft.OperationalInsights/workspaces/law-corp-prod"
+    },
+    "scalingTimeZone": {
+      "value": "Egypt Standard Time"
+    }
+  }
+}
