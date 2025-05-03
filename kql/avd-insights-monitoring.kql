@@ -1,0 +1,29 @@
+// 1. AVD Connection Failures by Error Code (Last 24h)
+WVDErrors
+| where TimeGenerated > ago(24h)
+| summarize ErrorCount = count(), AffectedUsers = dcount(UserName) by CodeSymbolic, Message
+| order by ErrorCount desc
+
+// 2. RDP Shortpath (UDP) vs Reverse Connect (TCP) Adoption Rate
+WVDConnectionNetworkData
+| where TimeGenerated > ago(24h)
+| summarize Sessions = dcount(CorrelationId), AvgRTTMs = round(avg(EstRoundTripTimeInMs), 1) by TransportType
+| order by Sessions desc
+
+// 3. Peak Concurrent Sessions per Session Host (Capacity Planning)
+WVDConnections
+| where TimeGenerated > ago(7d) and State == "Connected"
+| summarize PeakSessions = dcount(UserName) by SessionHostName, bin(TimeGenerated, 1h)
+| summarize MaxHourlySessions = max(PeakSessions) by SessionHostName
+| order by MaxHourlySessions desc
+
+// 4. Slow User Sign-Ins (> 30 seconds to Desktop)
+WVDCheckpoints
+| where TimeGenerated > ago(24h) and Name == "LoadBalancedNewConnection"
+| join kind=inner (
+    WVDCheckpoints | where Name == "ShellReady"
+) on CorrelationId
+| extend SignInSeconds = datetime_diff('second', TimeGenerated1, TimeGenerated)
+| where SignInSeconds > 30
+| project TimeGenerated, UserName, SessionHostName, SignInSeconds
+| order by SignInSeconds desc
